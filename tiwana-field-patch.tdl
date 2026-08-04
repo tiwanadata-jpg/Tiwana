@@ -1,0 +1,35 @@
+;; ============================================================================
+;; Tiwana - Apne existing field vich eh lines add/change karo
+;; ============================================================================
+;;
+;; Jad tuhada field pehle ton table/collection ton data laa reha hai,
+;; te tusi manual entry chaunde ho jad table khali hove, taan field
+;; definition vich sirf eh do lines add karo:
+;;
+;;   Dynamic    : ""
+;;   Show Table : On Empty
+;;
+;; Example - BEFORE (sirf table ton select, manual nahi):
+;;
+;;   [Field: My Category Field]
+;;   Use     : Name Field
+;;   Table   : My Category Coll, CategoryName
+;;   Storage : MyCategoryUDF
+;;
+;; Example - AFTER (table + manual dono):
+;;
+;;   [Field: My Category Field]
+;;   Use       : Name Field
+;;   Table     : My Category Coll, CategoryName
+;;   Show Table: On Empty
+;;   Dynamic   : ""
+;;   Storage   : MyCategoryUDF
+;;
+;; ============================================================================
+;; Agar tuhada field pehle ton maujood hai, alter karo:
+;; ============================================================================
+
+;; [#Field: Your Existing Category Field]
+;; Add after Table attribute:
+;;   Show Table : On Empty
+;;   Dynamic    : ""

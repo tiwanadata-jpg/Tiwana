@@ -31,6 +31,22 @@ Storage   : TiwanaEntryCategory
 |------|-------------|
 | `tiwana.tdl` | Poora sample — Category Master + Data Entry form |
 | `tiwana-field-patch.tdl` | Sirf apne existing field vich lagana wala pattern |
+| `sale-quality-fix.tdl` | SaleQualty1 fix — collection create + field |
+
+## SaleQualty1 — QualitytypeName collection nahi hai
+
+`QualitytypeName` field/storage da naam hai, collection da nahi. `Table` attribute vich **pehla collection** chahida:
+
+```tdl
+Table : Quality Type List, QualityTypeName
+;;      ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^
+;;      [Collection: ...]  field in collection
+```
+
+Poora code `sale-quality-fix.tdl` vich hai — 3 options:
+1. **Master + Collection** banao (recommended)
+2. **Sirf manual** — Table hata do
+3. **Purani vouchers** ton auto list
 
 ## Tally vich Load Karna
 

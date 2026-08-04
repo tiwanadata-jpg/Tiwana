@@ -1,0 +1,75 @@
+;; ============================================================================
+;; SaleQualty1 Field FIX
+;; Photo wali field vich 3 problems si - eh corrected version hai
+;; ============================================================================
+
+;; *** PEHLA (Photo wala - KAM NAHI KARDA) ***
+;;
+;; [Field: SaleQualty1]
+;;     Width      : 10
+;;     Storage    : SaleQualty1
+;;     Align      : Left
+;;     Table      : QualitytypeName, end of list        ;; GALAT syntax
+;;     Show Table : On Empty
+;;     Use        : Name Field
+;;     Inactive   : If $$IsEmpty:#SaleQty1 Then "Yes" Else "No"  ;; BLOCK karda hai
+;;     Skip       : #Salebillpost = Yes
+;;     Dynamic    : ""
+
+;; *** FIX (Eh use karo) ***
+
+[#Field: SaleQualty1]
+Width      : 10
+Storage    : SaleQualty1
+Align      : Left
+Use        : Name Field
+Table      : QualitytypeName, QualitytypeName
+Show Table : On Empty
+Dynamic    : ""
+Set Always : Yes
+Skip       : #Salebillpost = Yes
+;; Inactive line HATAO - eh field band kar dindi si jad SaleQty1 khali hundi si
+
+;; ============================================================================
+;; PROBLEMS EXPLAINED (Punjabi)
+;; ============================================================================
+;;
+;; 1. Inactive line:
+;;    "If $$IsEmpty:#SaleQty1 Then Yes" = jad Qty khali hove, Quality field
+;;    INACTIVE ho jandi si. Inactive field vich NA select NA manual likh sakde.
+;;    --> Inactive line DELETE karo YA logic badlo.
+;;
+;; 2. Table syntax:
+;;    "QualitytypeName, end of list" galat hai.
+;;    Sahi: "QualitytypeName, QualitytypeName"
+;;    (Collection da naam, Collection vich field da naam)
+;;    "end of list" lowercase kaam nahi karda - chahida hove taan alag collection
+;;    "End Of List" use karo.
+;;
+;; 3. Set Always : Yes
+;;    Dynamic : "" de naal manual value save honi chahidi - Set Always add karo.
+;;
+;; ============================================================================
+;; Agar Qty fill hon to hi Quality active chahidi:
+;; ============================================================================
+;;
+;; [#Field: SaleQualty1]
+;; ...
+;; Inactive : If $$IsEmpty:#SaleQty1 Then Yes Else No
+;;
+;; Par pehla Qty field fill karo, FIR Quality vich manual likho.
+;; Order: Pehle SaleQty1, phir SaleQualty1.
+;;
+;; ============================================================================
+;; Agar Collection bilkul khali hove te sirf manual chahida:
+;; ============================================================================
+;;
+;; [#Field: SaleQualty1]
+;; Use        : Name Field
+;; Width      : 10
+;; Storage    : SaleQualty1
+;; Align      : Left
+;; Dynamic    : ""
+;; Set Always : Yes
+;; Skip       : #Salebillpost = Yes
+;; ;; Table attribute hi hata do - sirf manual text field

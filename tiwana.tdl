@@ -1,0 +1,127 @@
+;; ============================================================================
+;; Tiwana TDL - Table ton data + Manual entry jad table khali hove
+;; ============================================================================
+;;
+;; Problem:
+;;   Ik field table/collection ton data laanda hai, par kade table khali hundi
+;;   hai te user manual value likhna chaunda hai.
+;;
+;; Solution:
+;;   Field vich eh 3 attributes lagao:
+;;     1. Table   : <Collection Name>, <Field Name>
+;;     2. Dynamic : ""          ;; manual value accept karega
+;;     3. Show Table : On Empty ;; table khali hove taan vi field chalda rehnda
+;;
+;; ============================================================================
+
+[#Menu: Gateway of Tally]
+Add : Tiwana Menu
+
+[Menu: Tiwana Menu]
+Title : "Tiwana"
+Item : Data Entry : Create Collection : Tiwana Entries
+Item : Category Master : Alter : Tiwana Category Master
+Item : Blank
+
+;; ----------------------------------------------------------------------------
+;; Category Master - Lookup table (jad is vich data hovega, dropdown vich aayega)
+;; ----------------------------------------------------------------------------
+
+[Report: Tiwana Category Master]
+Form : Tiwana Category Master Form
+Object : Tiwana Category
+
+[Form: Tiwana Category Master Form]
+Part : Tiwana Category Master Part
+
+[Part: Tiwana Category Master Part]
+Line : Tiwana Category Master Line
+Repeat : Tiwana Category Master Line : Tiwana Category Collection
+Scroll : Vertical
+;; Akhri field te Break On - save te cursor pehli field vich jump nahi karega
+Break On : $$IsEmpty:$TiwanaCategoryName
+
+[Line: Tiwana Category Master Line]
+Field : Tiwana Category Name
+
+[Field: Tiwana Category Name]
+Use : Name Field
+Storage : TiwanaCategoryName
+
+[Collection: Tiwana Category Collection]
+Data Source : Report : Selected Line
+Fetch : TiwanaCategoryName
+
+;; Collection jo field di table banegi
+[Collection: Tiwana Category List]
+Type : Tiwana Category : Company
+Child Of : ##SVCurrentCompany
+Format : $TiwanaCategoryName, 25
+Title : "Category List"
+
+;; ----------------------------------------------------------------------------
+;; Data Entry - Category field: table ton YA manual
+;; ----------------------------------------------------------------------------
+
+[Report: Tiwana Entries]
+Form : Tiwana Entry Form
+Object : Tiwana Entry
+
+[Form: Tiwana Entry Form]
+Part : Tiwana Entry Part
+
+[Part: Tiwana Entry Part]
+Line : Tiwana Entry Title Line
+Line : Tiwana Entry Line
+Repeat : Tiwana Entry Line : Tiwana Entry Collection
+Scroll : Vertical
+;; Akhri field te Break On - save te cursor pehli field vich jump nahi karega
+Break On : $$IsEmpty:$TiwanaEntryCategory
+
+[Line: Tiwana Entry Title Line]
+Field : Tiwana Entry Title Name, Tiwana Entry Title Category
+
+[Field: Tiwana Entry Title Name]
+Set As : "Name"
+Style : Normal Bold
+Skip : Yes
+
+[Field: Tiwana Entry Title Category]
+Set As : "Category"
+Style : Normal Bold
+Skip : Yes
+
+[Line: Tiwana Entry Line]
+Field : Tiwana Entry Name, Tiwana Entry Category
+
+[Field: Tiwana Entry Name]
+Use : Name Field
+Storage : TiwanaEntryName
+
+;; *** MAIN FIELD - Table + Manual Entry ***
+[Field: Tiwana Entry Category]
+Use : Name Field
+Table : Tiwana Category List, TiwanaCategoryName
+Show Table : On Empty
+Dynamic : ""
+Storage : TiwanaEntryCategory
+Set Always : Yes
+;; Dynamic : ""  -> jo value table vich nahi, oh vi accept hovegi (manual)
+;; Show Table : On Empty -> table khali hove taan field blank reh ke manual likh sakde ho
+
+[Collection: Tiwana Entry Collection]
+Data Source : Report : Selected Line
+Fetch : TiwanaEntryName, TiwanaEntryCategory
+
+;; ----------------------------------------------------------------------------
+;; UDF Definitions
+;; ----------------------------------------------------------------------------
+
+[System: UDF]
+TiwanaCategoryName : String : 1001
+TiwanaEntryName    : String : 1002
+TiwanaEntryCategory: String : 1003
+
+[System: Formula]
+Tiwana Category : "Tiwana Category"
+Tiwana Entry    : "Tiwana Entry"

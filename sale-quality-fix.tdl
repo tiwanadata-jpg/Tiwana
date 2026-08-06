@@ -1,0 +1,122 @@
+;; ============================================================================
+;; SaleQualty1 - QualitytypeName COLLECTION NAHI, FIELD/Storage hai
+;; ============================================================================
+;;
+;; Table attribute vich PEHLA collection da naam aunda hai, field da nahi.
+;;
+;;   Table : <Collection Name>, <Field Name in Collection>
+;;              ^^^^^^^^^^^^^^^^   ^^^^^^^^^^^^^^^^^^^^^^^^
+;;              [Collection: ...]    UDF ya method
+;;
+;; Tuhade code vich "QualitytypeName" sirf Storage/UDF si - Collection nahi.
+;; Is karke Table kaam nahi kar reha si.
+;;
+;; ============================================================================
+;; OPTION 1 (Recommended): Quality Type Master + Collection banao
+;; ============================================================================
+
+;; --- Step 1: UDF (agar pehle ton nahi hai) ---
+[System: UDF]
+QualityTypeName : String : 2001
+
+[System: Formula]
+Quality Type : "Quality Type"
+
+;; --- Step 2: Master jithay quality names rakhoge ---
+[Report: Quality Type Master]
+Form : Quality Type Master Form
+Object : Quality Type
+
+[Form: Quality Type Master Form]
+Part : Quality Type Master Part
+
+[Part: Quality Type Master Part]
+Line : Quality Type Master Line
+Repeat : Quality Type Master Line : Quality Type Coll
+Scroll : Vertical
+;; Akhri field te Break On - save te cursor pehli field vich jump nahi karega
+Break On : $$IsEmpty:$QualityTypeName
+
+[Line: Quality Type Master Line]
+Field : Quality Type Master Name
+
+[Field: Quality Type Master Name]
+Use : Name Field
+Storage : QualityTypeName
+
+[Collection: Quality Type Coll]
+Data Source : Report : Selected Line
+Fetch : QualityTypeName
+
+;; --- Step 3: COLLECTION jo Table vich use hovegi ---
+[Collection: Quality Type List]
+Type : Quality Type : Company
+Child Of : ##SVCurrentCompany
+Format : $QualityTypeName, 20
+Title : "Quality List"
+
+;; --- Step 4: SaleQualty1 field - SAHI Table reference ---
+[#Field: SaleQualty1]
+Width      : 10
+Storage    : SaleQualty1
+Align      : Left
+Use        : Name Field
+Table      : Quality Type List, QualityTypeName
+Show Table : On Empty
+Dynamic    : ""
+Set Always : Yes
+Skip       : #Salebillpost = Yes
+;; Inactive line HATAO (photo wali) - manual entry block kardi si
+
+;; Menu (optional - master kholn layi)
+[#Menu: Gateway of Tally]
+Add : Quality Type Master : Alter : Quality Type Master
+
+;; ============================================================================
+;; OPTION 2: Collection chahidi hi nahi - SIRF manual field
+;; ============================================================================
+;; Jad koi lookup table/master nahi chahida, Table attribute hata do:
+;;
+;; [#Field: SaleQualty1]
+;; Use        : Name Field
+;; Width      : 10
+;; Storage    : SaleQualty1
+;; Align      : Left
+;; Set Always : Yes
+;; Skip       : #Salebillpost = Yes
+;; ;; Table, Dynamic, Show Table - kuch vi nahi chahida
+;;
+;; ============================================================================
+;; OPTION 3: Pehlan di vouchers ton auto list (master na banani hove)
+;; ============================================================================
+;; Jad pehle save hoyian quality names ton list banani hove:
+;;
+;; [Collection: Quality Type From Vouchers]
+;; Type : Vouchers : Company
+;; Child Of : ##SVCurrentCompany
+;; Belongs To : Yes
+;; Fetch : SaleQualty1
+;; Format : $SaleQualty1, 20
+;; Filter : NOT $$IsEmpty:$SaleQualty1
+;;
+;; [#Field: SaleQualty1]
+;; Table      : Quality Type From Vouchers, SaleQualty1
+;; Show Table : On Empty
+;; Dynamic    : ""
+;; Set Always : Yes
+;;
+;; ============================================================================
+;; SUMMARY (Punjabi)
+;; ============================================================================
+;;
+;; QualitytypeName = field/storage name (data vich value save hundi hai)
+;; Quality Type List = collection name (dropdown di list)
+;;
+;; Table : Quality Type List, QualityTypeName
+;;         ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^
+;;         collection        collection vich field
+;;
+;; Jad master khali hove + Dynamic : "" + Show Table : On Empty
+;; = manual likh sakde ho
+;;
+;; Jad master vich data hove = dropdown + manual dono

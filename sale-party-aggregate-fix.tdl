@@ -1,0 +1,69 @@
+;; ============================================================================
+;; FIX: SalePartyDetail1 - Save te cursor SaleQty1 (pehli field) vich jump
+;; ============================================================================
+;;
+;; Tuhada code (UDF.txt) - screenshot ton:
+;;
+;;   [#Part: SalePartyDetail1]
+;;   Repeat: SalequiltyDataentery1: SaleOrder1
+;;   Break After: #SaleQty1 = "" or $$Line = 5    <-- PROBLEM
+;;
+;; Jad 2nd/3rd/4th aggregate field ton save karo, Tally Break After check
+;; karda hai #SaleQty1 (PEHLI field) te cursor oh vich chala janda hai.
+;;
+;; ============================================================================
+;; FIX - Apni UDF.txt vich eh lines badlo
+;; ============================================================================
+
+[#Part: SalePartyDetail1]
+Add   : Line : SalequiltyDataentery1
+Repeat: SalequiltyDataentery1 : SaleOrder1
+;; GALAT (pehli field - cursor jump):
+;; Break After: #SaleQty1 = "" or $$Line = 5
+;;
+;; SAHI (AKHRI field te check - apni line di last field da naam lagao):
+;; Jad tuhadi line vich fields han: SaleQty1, SaleQualty1, SaleRate1, SaleAmount1
+;; taan akhri field SaleAmount1 hai:
+Break After: $$IsEmpty:#SaleAmount1 or $$Line = 5
+Total : SaleQty1, SaleAmount1
+
+[Line: SalequiltyDataentery1]
+;; Eh line vich saari 4 fields honi chahidan (screenshot vich sirf SaleQty1 dikhi):
+Field : SaleQty1, SaleQualty1, SaleRate1, SaleAmount1
+
+[Field: SaleQty1]
+Width   : 8
+Storage : SaleQty1
+Align   : Center
+Use     : Number Field
+Format  : "Decimal:3"
+;; Set Always hatao - number field te zaroori nahi, form refresh rokda hai
+;; Set Always : Yes
+
+;; ---------------------------------------------------------------------------
+;; Hor aggregate fields (apne naam check karo - screenshot vich Total vich
+;; SaleQty1, SaleAmount1 han; baki 2 fields tuhade code vich hon ge)
+;; ---------------------------------------------------------------------------
+;;
+;; [#Field: SaleQualty1]
+;; ;; pehlan wala fix: Table + Dynamic + Set Always (Part te nahi)
+;;
+;; [#Field: SaleAmount1]
+;; ;; eh AKHRI field hai - Break After isi te lagani hai
+
+;; ============================================================================
+;; DUPLICATE UDF WARNING (screenshot bottom)
+;; ============================================================================
+;;
+;; "Duplicate definition name System UDF - SaleQtyP2 is overridden"
+;; → SaleQtyP2 do jagah define hai. Ik jagah hatao warna data galat save ho sakda.
+;;
+;; ============================================================================
+;; QUICK TEST
+;; ============================================================================
+;;
+;; 1. Sirf Break After line badlo (SaleQty1 → SaleAmount1 ya apni akhri field)
+;; 2. SaleQty1 ton Set Always : Yes hatao
+;; 3. Tally restart
+;; 4. Field 3 ya 4 ton Ctrl+A - cursor SaleQty1 vich nahi jana chahida
+;;

@@ -1,0 +1,160 @@
+;; ============================================================================
+;; Aggregate UDF - Form save te cursor pehli field vich jump karna (FIX)
+;; ============================================================================
+;;
+;; Problem:
+;;   Ik aggregate UDF vich 4 fields han. Jad tusi 2nd/3rd/4th field ton
+;;   form save (Ctrl+A) karo, cursor pehli UDF field vich chala janda hai
+;;   te save fail ho janda lagda hai.
+;;
+;; Root cause (Tally official FAQ #6155):
+;;   Form repaint hundi hai jad Option/Switch/Invisible condition same form
+;;   de input te depend kardi hai. Part-level Set Always vi poora part refresh
+;;   kar sakda hai te cursor reset ho janda hai.
+;;
+;; Fix checklist:
+;;   1. Part ton "Set Always : Yes" HATAO
+;;   2. "Invisible" / "Option" / "Switch" di jagah field te "Inactive" lagao
+;;   3. Break On pehli field ($$Value) te nahi - AKHRI field te lagao
+;;   4. Table + manual fields te sirf ohi field te "Set Always : Yes"
+;;   5. Save block karan wali "Inactive" line check karo
+;;
+;; ============================================================================
+
+[#Menu: Gateway of Tally]
+Add : Tiwana Agg UDF Sample : Alter : Tiwana Agg Entry
+
+;; ----------------------------------------------------------------------------
+;; Aggregate UDF - 4 sub-fields
+;; ----------------------------------------------------------------------------
+
+[System: UDF]
+TiwanaAggEntry : Aggregate : 1100
+  TiwanaAggName     : String : 1101
+  TiwanaAggCategory : String : 1102
+  TiwanaAggQty      : Number : 1103
+  TiwanaAggRate     : Amount : 1104
+
+[System: Formula]
+Tiwana Agg Entry : "Tiwana Agg Entry"
+
+;; Category master (table dropdown layi - pehle ton maujood ho sakda hai)
+[Collection: Tiwana Agg Category List]
+Type     : Tiwana Category : Company
+Child Of : ##SVCurrentCompany
+Format   : $TiwanaCategoryName, 25
+Title    : "Category List"
+
+;; ----------------------------------------------------------------------------
+;; Sample Form - cursor jump FIX lagaya hoya
+;; ----------------------------------------------------------------------------
+
+[Report: Tiwana Agg Entry]
+Form   : Tiwana Agg Entry Form
+Object : Tiwana Agg Entry
+
+[Form: Tiwana Agg Entry Form]
+Part : Tiwana Agg Entry Part
+
+[Part: Tiwana Agg Entry Part]
+Line   : Tiwana Agg Title Line
+Line   : Tiwana Agg Data Line
+Repeat : Tiwana Agg Data Line : TiwanaAggEntry
+Scroll : Vertical
+;; FIX 1: Break On AKHRI field (TiwanaAggRate) - pehli field ($$Value) te nahi
+;;        Pehli field te Break On save/validate te cursor row 1 field 1 vich lai janda hai
+Break On : $$IsEmpty:$TiwanaAggRate
+;; FIX 2: Part level Set Always NA lagao - form repaint te cursor reset rokda hai
+
+[Line: Tiwana Agg Title Line]
+Field : Tiwana Agg Title Name, Tiwana Agg Title Category, Tiwana Agg Title Qty, Tiwana Agg Title Rate
+
+[Field: Tiwana Agg Title Name]
+Set As : "Name"
+Style  : Normal Bold
+Skip   : Yes
+
+[Field: Tiwana Agg Title Category]
+Set As : "Category"
+Style  : Normal Bold
+Skip   : Yes
+
+[Field: Tiwana Agg Title Qty]
+Set As : "Qty"
+Style  : Normal Bold
+Skip   : Yes
+
+[Field: Tiwana Agg Title Rate]
+Set As : "Rate"
+Style  : Normal Bold
+Skip   : Yes
+
+[Line: Tiwana Agg Data Line]
+Field : Tiwana Agg Name, Tiwana Agg Category, Tiwana Agg Qty, Tiwana Agg Rate
+
+[Field: Tiwana Agg Name]
+Use     : Name Field
+Storage : TiwanaAggName
+Width   : 20
+
+;; FIX 3: Table + manual - Set Always sirf is field te (Part te nahi)
+[Field: Tiwana Agg Category]
+Use        : Name Field
+Storage    : TiwanaAggCategory
+Table      : Tiwana Agg Category List, TiwanaCategoryName
+Show Table : On Empty
+Dynamic    : ""
+Set Always : Yes
+Width      : 15
+
+[Field: Tiwana Agg Qty]
+Use     : Number Field
+Storage : TiwanaAggQty
+Width   : 8
+
+[Field: Tiwana Agg Rate]
+Use     : Amount Field
+Storage : TiwanaAggRate
+Width   : 12
+
+;; ============================================================================
+;; Apne existing aggregate UDF form vich eh changes karo
+;; ============================================================================
+;;
+;; GALAT (cursor jump karda hai):
+;;
+;;   [Part: My Agg Part]
+;;   Repeat   : My Line : MyAggUDF
+;;   Break On : $$IsEmpty:$$Value          ;; pehli field - GALAT
+;;   Set Always : Yes                      ;; Part level - GALAT
+;;
+;;   [Line: My Line]
+;;   Invisible : $$SomeCondition            ;; form repaint - GALAT
+;;   Option    : My Line Alt : $$Condition  ;; form repaint - GALAT
+;;
+;; SAHI:
+;;
+;;   [Part: My Agg Part]
+;;   Repeat   : My Line : MyAggUDF
+;;   Break On : $$IsEmpty:$MyField4          ;; AKHRI field
+;;   ;; Set Always Part te mat lagao
+;;
+;;   [Field: My Field2]
+;;   Inactive : $$SomeCondition             ;; Invisible di jagah
+;;
+;;   [Field: My Field3]
+;;   Table      : My List, MyField
+;;   Show Table : On Empty
+;;   Dynamic    : ""
+;;   Set Always : Yes                       ;; sirf table+manual field te
+;;
+;; ============================================================================
+;; Agar tuhade 4 alag aggregate UDF han (ik aggregate vich 4 fields nahi)
+;; ============================================================================
+;;
+;; Har aggregate UDF da apna Repeat block hovega. Har Part te:
+;;   - Set Always : Yes hatao
+;;   - Break On akhri visible field te lagao
+;;   - Invisible/Option/Switch -> Inactive
+;;
+;; ============================================================================

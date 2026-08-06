@@ -38,7 +38,8 @@ Part : Tiwana Category Master Part
 Line : Tiwana Category Master Line
 Repeat : Tiwana Category Master Line : Tiwana Category Collection
 Scroll : Vertical
-Break On : $$IsEmpty:$$Value
+;; Akhri field te Break On - save te cursor pehli field vich jump nahi karega
+Break On : $$IsEmpty:$TiwanaCategoryName
 
 [Line: Tiwana Category Master Line]
 Field : Tiwana Category Name
@@ -74,7 +75,8 @@ Line : Tiwana Entry Title Line
 Line : Tiwana Entry Line
 Repeat : Tiwana Entry Line : Tiwana Entry Collection
 Scroll : Vertical
-Break On : $$IsEmpty:$$Value
+;; Akhri field te Break On - save te cursor pehli field vich jump nahi karega
+Break On : $$IsEmpty:$TiwanaEntryCategory
 
 [Line: Tiwana Entry Title Line]
 Field : Tiwana Entry Title Name, Tiwana Entry Title Category
@@ -103,6 +105,7 @@ Table : Tiwana Category List, TiwanaCategoryName
 Show Table : On Empty
 Dynamic : ""
 Storage : TiwanaEntryCategory
+Set Always : Yes
 ;; Dynamic : ""  -> jo value table vich nahi, oh vi accept hovegi (manual)
 ;; Show Table : On Empty -> table khali hove taan field blank reh ke manual likh sakde ho
 

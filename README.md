@@ -32,6 +32,22 @@ Storage   : TiwanaEntryCategory
 | `tiwana.tdl` | Poora sample — Category Master + Data Entry form |
 | `tiwana-field-patch.tdl` | Sirf apne existing field vich lagana wala pattern |
 | `sale-quality-fix.tdl` | SaleQualty1 fix — collection create + field |
+| `aggregate-udf-cursor-fix.tdl` | Aggregate UDF (4 fields) — save te cursor jump fix |
+
+## Aggregate UDF — Save te cursor pehli field vich jump
+
+Jad aggregate UDF vich 4 fields han te kisi duji field ton form save karo, cursor pehli field vich chala janda hai.
+
+**3 main fixes:**
+
+1. **Break On** — pehli field (`$$Value`) di jagah **akhri field** te lagao:
+   ```tdl
+   Break On : $$IsEmpty:$TiwanaAggRate
+   ```
+2. **Part ton `Set Always : Yes` hatao** — sirf table+manual field te lagao
+3. **`Invisible` / `Option` / `Switch` di jagah `Inactive` lagao** — form repaint nahi hundi
+
+Poora sample: `aggregate-udf-cursor-fix.tdl` — **Tiwana Agg UDF Sample** menu vich.
 
 ## SaleQualty1 — QualitytypeName collection nahi hai
 

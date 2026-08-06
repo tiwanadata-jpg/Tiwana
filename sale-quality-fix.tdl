@@ -34,7 +34,8 @@ Part : Quality Type Master Part
 Line : Quality Type Master Line
 Repeat : Quality Type Master Line : Quality Type Coll
 Scroll : Vertical
-Break On : $$IsEmpty:$$Value
+;; Akhri field te Break On - save te cursor pehli field vich jump nahi karega
+Break On : $$IsEmpty:$QualityTypeName
 
 [Line: Quality Type Master Line]
 Field : Quality Type Master Name

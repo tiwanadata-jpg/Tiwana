@@ -33,6 +33,7 @@ Storage   : TiwanaEntryCategory
 | `tiwana-field-patch.tdl` | Sirf apne existing field vich lagana wala pattern |
 | `sale-quality-fix.tdl` | SaleQualty1 fix — collection create + field |
 | `aggregate-udf-cursor-fix.tdl` | Aggregate UDF (4 fields) — save te cursor jump fix |
+| `sale-party-aggregate-fix.tdl` | **SalePartyDetail1** fix — `Break After: #SaleQty1` → akhri field |
 
 ## Aggregate UDF — Save te cursor pehli field vich jump
 

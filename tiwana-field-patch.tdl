@@ -51,3 +51,14 @@
 ;;   ;; Inactive line hatao - manual entry block kardi si
 ;;
 ;; Full fix: sale-quality-fix.tdl dekho
+;;
+;; ============================================================================
+;; Aggregate UDF - Save te cursor pehli field vich jump
+;; ============================================================================
+;;
+;; Jad 4-field aggregate UDF ton save karo te cursor field 1 vich chala jave:
+;;   1. Break On : $$IsEmpty:$LastFieldName  (NOT $$Value)
+;;   2. Part ton Set Always hatao
+;;   3. Invisible/Option/Switch -> Inactive
+;;
+;; Full fix: aggregate-udf-cursor-fix.tdl dekho

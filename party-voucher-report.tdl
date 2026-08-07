@@ -1,0 +1,220 @@
+;; ============================================================================
+;; Tiwana - Party Voucher Report
+;; ============================================================================
+;;
+;; Features:
+;;   1. Pehla party name table ton select karo
+;;   2. Selected party de saare vouchers list hoan
+;;   3. Har voucher age party da mobile number show hove
+;;
+;; Load: Tally > F12 > Product & Features > TDL & Add-on > F4: Manage Local TDL
+;;       > F3: Select TDL > party-voucher-report.tdl
+;;
+;; ============================================================================
+
+[#Menu: Gateway of Tally]
+Add : Key Item : Before : @@locQuit : Party Voucher Report : V : Display : Party Voucher Report
+
+;; ----------------------------------------------------------------------------
+;; Report
+;; ----------------------------------------------------------------------------
+
+[Report: Party Voucher Report]
+Form     : Party Voucher Report Form
+Title    : "Party Voucher Report"
+Variable : SVPVRPartyName, SVPVRPartyMobile
+Set      : SVPVRPartyName   : ""
+Set      : SVPVRPartyMobile : ""
+
+[Variable: SVPVRPartyName]
+Type     : String
+Volatile : Yes
+
+[Variable: SVPVRPartyMobile]
+Type     : String
+Volatile : Yes
+
+[Form: Party Voucher Report Form]
+Part : PVR Party Select Part, PVR Party Info Part, PVR Voucher Part
+Width  : 100 % Screen
+Height : 100 % Screen
+
+;; ----------------------------------------------------------------------------
+;; Party Selection
+;; ----------------------------------------------------------------------------
+
+[Part: PVR Party Select Part]
+Line   : PVR Party Select Line
+Border : Thin Bottom
+
+[Line: PVR Party Select Line]
+Field : PVR Party Select Label, PVR Party Name
+
+[Field: PVR Party Select Label]
+Set As : "Select Party :"
+Style  : Normal Bold
+Align  : Right
+Width  : 18
+Skip   : Yes
+
+[Field: PVR Party Name]
+Use      : Name Field
+Table    : PVR Party List, Name
+Show Table : Always
+Variable : SVPVRPartyName
+Modifies : SVPVRPartyName : Yes
+Set Always : Yes
+On       : Accept : CALL : PVR Set Party Mobile
+
+[Collection: PVR Party List]
+Type       : Ledger
+Belongs To : Yes
+Filter     : PVR Party Filter
+Fetch      : Name, LedgerMobile, LedgerPhone
+Format     : $Name, 40
+Title      : "Party List"
+
+[System: Formula]
+PVR Party Filter : $$IsLedOfGrp:$Name:$$GroupSundryDebtors OR +
+                   $$IsLedOfGrp:$Name:$$GroupSundryCreditors
+
+;; ----------------------------------------------------------------------------
+;; Selected Party Mobile (header)
+;; ----------------------------------------------------------------------------
+
+[Part: PVR Party Info Part]
+Line    : PVR Party Info Line
+Invisible : $$IsEmpty:##SVPVRPartyName
+
+[Line: PVR Party Info Line]
+Field : PVR Party Info Label, PVR Party Info Mobile
+
+[Field: PVR Party Info Label]
+Set As : "Party Mobile :"
+Style  : Normal Bold
+Align  : Right
+Width  : 18
+Skip   : Yes
+
+[Field: PVR Party Info Mobile]
+Set As : ##SVPVRPartyMobile
+Width  : 20
+Style  : Normal Bold
+Color  : Blue
+Skip   : Yes
+
+;; ----------------------------------------------------------------------------
+;; Voucher Listing
+;; ----------------------------------------------------------------------------
+
+[Part: PVR Voucher Part]
+Line   : PVR Voucher Title
+Repeat : PVR Voucher Line : PVR Party Vouchers
+Scroll : Vertical
+Common Border : Yes
+
+[Line: PVR Voucher Title]
+Field : PVR Title Mobile, PVR Title Date, PVR Title VchType, PVR Title VchNo, PVR Title Amount
+Border : Column Titles
+
+[Field: PVR Title Mobile]
+Set As : "Mobile No"
+Style  : Normal Bold
+Align  : Centre
+Width  : 15
+Skip   : Yes
+
+[Field: PVR Title Date]
+Set As : "Date"
+Style  : Normal Bold
+Align  : Centre
+Width  : 12
+Skip   : Yes
+
+[Field: PVR Title VchType]
+Set As : "Voucher Type"
+Style  : Normal Bold
+Align  : Centre
+Width  : 20
+Skip   : Yes
+
+[Field: PVR Title VchNo]
+Set As : "Voucher No"
+Style  : Normal Bold
+Align  : Centre
+Width  : 15
+Skip   : Yes
+
+[Field: PVR Title Amount]
+Set As : "Amount"
+Style  : Normal Bold
+Align  : Centre
+Width  : 18
+Skip   : Yes
+
+[Line: PVR Voucher Line]
+Field : PVR Vch Mobile, PVR Vch Date, PVR Vch Type, PVR Vch No, PVR Vch Amount
+
+[Field: PVR Vch Mobile]
+Set As : ##SVPVRPartyMobile
+Width  : 15
+Align  : Left
+Color  : Blue
+
+[Field: PVR Vch Date]
+Use    : Short Date Field
+Set As : $Date
+Width  : 12
+Align  : Centre
+
+[Field: PVR Vch Type]
+Set As : $VoucherTypeName
+Width  : 20
+Align  : Left
+
+[Field: PVR Vch No]
+Set As : $VoucherNumber
+Width  : 15
+Align  : Left
+
+[Field: PVR Vch Amount]
+Use    : Amount Field
+Set As : $Amount
+Width  : 18
+Align  : Right
+Format : "DrCr"
+
+[Collection: PVR Party Vouchers]
+Type       : Vouchers : Ledger
+Child Of   : ##SVPVRPartyName
+Belongs To : Yes
+Filter     : PVR Has Party Selected
+Fetch      : Date, VoucherNumber, VoucherTypeName, Amount, Narration
+Sort       : Default : -$Date, $VoucherTypeName, -$VoucherNumber
+
+[System: Formula]
+PVR Has Party Selected : NOT $$IsEmpty:##SVPVRPartyName
+
+[Collection: PVR Selected Party Info]
+Type       : Ledger
+Belongs To : Yes
+Filter     : PVR Selected Party Filter
+Fetch      : Name, LedgerMobile, LedgerPhone
+
+[System: Formula]
+PVR Selected Party Filter : $Name = ##SVPVRPartyName
+
+;; ----------------------------------------------------------------------------
+;; Function - Party select te mobile number set karo
+;; ----------------------------------------------------------------------------
+
+[Function: PVR Set Party Mobile]
+Variable : RTNVAL : String
+
+01 : SET : SVPVRPartyMobile : $$CollectionField:$LedgerMobile:PVR Selected Party Info:1
+
+02 : IF : $$IsEmpty:##SVPVRPartyMobile
+03 :  SET : SVPVRPartyMobile : $$CollectionField:$LedgerPhone:PVR Selected Party Info:1
+04 : ENDIF
+
+05 : RETURN : ##SVPVRPartyMobile

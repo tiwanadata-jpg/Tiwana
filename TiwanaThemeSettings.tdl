@@ -1,0 +1,405 @@
+;; ============================================================================
+;; Tiwana Theme Settings - Company Master Sub Form
+;; ============================================================================
+;; Company Master mein theme colors configure karo aur vouchers/forms par apply karo.
+;; Load: Tally > Help > TDL & Addon > Load TDL on Startup = Yes
+;; ============================================================================
+
+;; ----------------------------------------------------------------------------
+;; 1. CUSTOM COLOR DEFINITIONS (Different Theme Colors)
+;; ----------------------------------------------------------------------------
+
+[Color: TW Theme Default BG]
+RGB : 255, 255, 255
+
+[Color: TW Theme Default FG]
+RGB : 0, 0, 0
+
+[Color: TW Theme Ocean BG]
+RGB : 173, 216, 230
+
+[Color: TW Theme Ocean FG]
+RGB : 0, 51, 102
+
+[Color: TW Theme Forest BG]
+RGB : 144, 238, 144
+
+[Color: TW Theme Forest FG]
+RGB : 0, 80, 0
+
+[Color: TW Theme Sunset BG]
+RGB : 255, 218, 185
+
+[Color: TW Theme Sunset FG]
+RGB : 120, 40, 0
+
+[Color: TW Theme Lavender BG]
+RGB : 230, 230, 250
+
+[Color: TW Theme Lavender FG]
+RGB : 75, 0, 130
+
+[Color: TW Theme Dark BG]
+RGB : 45, 45, 45
+
+[Color: TW Theme Dark FG]
+RGB : 240, 240, 240
+
+[Color: TW Theme Sales BG]
+RGB : 152, 251, 152
+
+[Color: TW Theme Purchase BG]
+RGB : 135, 206, 250
+
+[Color: TW Theme Payment BG]
+RGB : 255, 228, 181
+
+[Color: TW Theme Receipt BG]
+RGB : 221, 160, 221
+
+[Color: TW Theme Journal BG]
+RGB : 255, 255, 224
+
+[Color: TW Theme Contra BG]
+RGB : 176, 224, 230
+
+;; ----------------------------------------------------------------------------
+;; 2. USER DEFINED FIELDS (Company Object mein store)
+;; ----------------------------------------------------------------------------
+
+[System: UDF]
+TWThemeMode       : String   : 50101
+TWThemeSalesBG    : String   : 50102
+TWThemePurchaseBG : String   : 50103
+TWThemePaymentBG  : String   : 50104
+TWThemeReceiptBG  : String   : 50105
+TWThemeJournalBG  : String   : 50106
+TWThemeContraBG   : String   : 50107
+TWThemeMenuBG     : String   : 50108
+TWThemeCustomBG   : String   : 50109
+TWThemeCustomFG   : String   : 50110
+
+;; Aggregate UDF - Sub Form mein multiple theme rows
+[System: UDF]
+TWThemeSettings   : Aggregate : 50120
+TWThemeItemName   : String    : 50121
+TWThemeItemBG     : String    : 50122
+TWThemeItemFG     : String    : 50123
+
+;; ----------------------------------------------------------------------------
+;; 3. TABLES (Color / Theme Selection Lists)
+;; ----------------------------------------------------------------------------
+
+[Table: TW Theme Mode List]
+Title : "Select Theme Mode"
+List  : "Default", "Ocean Blue", "Forest Green", "Sunset Orange", "Lavender", "Dark Night", "Custom"
+
+[Table: TW Theme Color List]
+Title : "Select Background Color"
+List  : "Default White", "Ocean Blue", "Forest Green", "Sunset Orange", "Lavender", "Dark Night", "Sales Green", "Purchase Blue", "Payment Peach", "Receipt Purple", "Journal Yellow", "Contra Aqua"
+
+[Table: TW Theme Item List]
+Title : "Select Screen / Voucher"
+List  : "Sales Voucher", "Purchase Voucher", "Payment Voucher", "Receipt Voucher", "Journal Voucher", "Contra Voucher", "Gateway Menu", "Company Master", "Reports", "Custom Screen"
+
+;; ----------------------------------------------------------------------------
+;; 4. SYSTEM FORMULAS (Theme Color Logic)
+;; ----------------------------------------------------------------------------
+
+[System: Formula]
+TWThemeSalesColor : If $$InTrueColorMode Then +
+    If $TWThemeMode = "Ocean Blue" Then "White, TW Theme Ocean BG" Else +
+    If $TWThemeMode = "Forest Green" Then "White, TW Theme Forest BG" Else +
+    If $TWThemeMode = "Sunset Orange" Then "White, TW Theme Sunset BG" Else +
+    If $TWThemeMode = "Lavender" Then "White, TW Theme Lavender BG" Else +
+    If $TWThemeMode = "Dark Night" Then "TW Theme Dark BG, TW Theme Dark BG" Else +
+    If $TWThemeMode = "Custom" Then +
+        If NOT $$IsEmpty:$TWThemeSalesBG Then "White, " + $TWThemeSalesBG Else "White, TW Theme Sales BG" Else +
+    "White, TW Theme Sales BG" Else "White"
+
+[System: Formula]
+TWThemePurchaseColor : If $$InTrueColorMode Then +
+    If $TWThemeMode = "Ocean Blue" Then "White, TW Theme Ocean BG" Else +
+    If $TWThemeMode = "Forest Green" Then "White, TW Theme Forest BG" Else +
+    If $TWThemeMode = "Sunset Orange" Then "White, TW Theme Sunset BG" Else +
+    If $TWThemeMode = "Lavender" Then "White, TW Theme Lavender BG" Else +
+    If $TWThemeMode = "Dark Night" Then "TW Theme Dark BG, TW Theme Dark BG" Else +
+    If $TWThemeMode = "Custom" Then +
+        If NOT $$IsEmpty:$TWThemePurchaseBG Then "White, " + $TWThemePurchaseBG Else "White, TW Theme Purchase BG" Else +
+    "White, TW Theme Purchase BG" Else "White"
+
+[System: Formula]
+TWThemePaymentColor : If $$InTrueColorMode Then +
+    If $TWThemeMode = "Ocean Blue" Then "White, TW Theme Ocean BG" Else +
+    If $TWThemeMode = "Forest Green" Then "White, TW Theme Forest BG" Else +
+    If $TWThemeMode = "Sunset Orange" Then "White, TW Theme Sunset BG" Else +
+    If $TWThemeMode = "Lavender" Then "White, TW Theme Lavender BG" Else +
+    If $TWThemeMode = "Dark Night" Then "TW Theme Dark BG, TW Theme Dark BG" Else +
+    If $TWThemeMode = "Custom" Then +
+        If NOT $$IsEmpty:$TWThemePaymentBG Then "White, " + $TWThemePaymentBG Else "White, TW Theme Payment BG" Else +
+    "White, TW Theme Payment BG" Else "White"
+
+[System: Formula]
+TWThemeReceiptColor : If $$InTrueColorMode Then +
+    If $TWThemeMode = "Ocean Blue" Then "White, TW Theme Ocean BG" Else +
+    If $TWThemeMode = "Forest Green" Then "White, TW Theme Forest BG" Else +
+    If $TWThemeMode = "Sunset Orange" Then "White, TW Theme Sunset BG" Else +
+    If $TWThemeMode = "Lavender" Then "White, TW Theme Lavender BG" Else +
+    If $TWThemeMode = "Dark Night" Then "TW Theme Dark BG, TW Theme Dark BG" Else +
+    If $TWThemeMode = "Custom" Then +
+        If NOT $$IsEmpty:$TWThemeReceiptBG Then "White, " + $TWThemeReceiptBG Else "White, TW Theme Receipt BG" Else +
+    "White, TW Theme Receipt BG" Else "White"
+
+[System: Formula]
+TWThemeJournalColor : If $$InTrueColorMode Then +
+    If $TWThemeMode = "Ocean Blue" Then "White, TW Theme Ocean BG" Else +
+    If $TWThemeMode = "Forest Green" Then "White, TW Theme Forest BG" Else +
+    If $TWThemeMode = "Sunset Orange" Then "White, TW Theme Sunset BG" Else +
+    If $TWThemeMode = "Lavender" Then "White, TW Theme Lavender BG" Else +
+    If $TWThemeMode = "Dark Night" Then "TW Theme Dark BG, TW Theme Dark BG" Else +
+    If $TWThemeMode = "Custom" Then +
+        If NOT $$IsEmpty:$TWThemeJournalBG Then "White, " + $TWThemeJournalBG Else "White, TW Theme Journal BG" Else +
+    "White, TW Theme Journal BG" Else "White"
+
+[System: Formula]
+TWThemeContraColor : If $$InTrueColorMode Then +
+    If $TWThemeMode = "Ocean Blue" Then "White, TW Theme Ocean BG" Else +
+    If $TWThemeMode = "Forest Green" Then "White, TW Theme Forest BG" Else +
+    If $TWThemeMode = "Sunset Orange" Then "White, TW Theme Sunset BG" Else +
+    If $TWThemeMode = "Lavender" Then "White, TW Theme Lavender BG" Else +
+    If $TWThemeMode = "Dark Night" Then "TW Theme Dark BG, TW Theme Dark BG" Else +
+    If $TWThemeMode = "Custom" Then +
+        If NOT $$IsEmpty:$TWThemeContraBG Then "White, " + $TWThemeContraBG Else "White, TW Theme Contra BG" Else +
+    "White, TW Theme Contra BG" Else "White"
+
+[System: Formula]
+TWThemeMenuColor : If $$InTrueColorMode Then +
+    If $TWThemeMode = "Dark Night" Then "TW Theme Dark BG, TW Theme Dark BG" Else +
+    If $TWThemeMode = "Custom" AND NOT $$IsEmpty:$TWThemeMenuBG Then "White, " + $TWThemeMenuBG Else +
+    "White, TW Theme Default BG" Else "White"
+
+[System: Formula]
+TWThemeTextColor : If $$InTrueColorMode Then +
+    If $TWThemeMode = "Dark Night" Then "TW Theme Dark FG" Else +
+    If $TWThemeMode = "Custom" AND NOT $$IsEmpty:$TWThemeCustomFG Then $TWThemeCustomFG Else +
+    "TW Theme Default FG" Else "Black"
+
+;; ----------------------------------------------------------------------------
+;; 5. COMPANY MASTER - Theme Settings Line + Sub Form
+;; ----------------------------------------------------------------------------
+
+[#Part: Basic Company]
+Add : Line : At End : TW Theme Settings Line
+
+[Line: TW Theme Settings Line]
+Fields : Medium Prompt, TW Theme Mode Field
+Local  : Field : Medium Prompt : Set as : "Theme Mode"
+Space  : 0.3
+
+[Field: TW Theme Mode Field]
+Use       : Name Field
+Storage   : TWThemeMode
+Table     : TW Theme Mode List
+Show Table: Always
+Sub Form  : TW Theme Settings SubForm : $$Value = "Custom"
+
+;; ----------------------------------------------------------------------------
+;; 6. SUB FORM REPORT (Different Theme Colors per Screen)
+;; ----------------------------------------------------------------------------
+
+[Report: TW Theme Settings SubForm]
+Form   : TW Theme Settings SubForm
+Object : Company
+
+[Form: TW Theme Settings SubForm]
+Part : TW Theme Settings Title, TW Theme Quick Colors, TW Theme Settings Part
+Width: 75 % Screen
+Height: 80 % Screen
+
+[Part: TW Theme Settings Title]
+Line   : TW Theme Settings Title Line
+Border : Thin Bottom
+
+[Line: TW Theme Settings Title Line]
+Fields : TW Theme Settings Title Field
+Space  : 0.5
+
+[Field: TW Theme Settings Title Field]
+Use    : Name Field
+Set as : "Theme Color Settings - Har screen ke liye alag color choose karo"
+Style  : Normal Bold
+Align  : Centre
+Full Width: Yes
+
+;; Quick color pickers for common vouchers
+[Part: TW Theme Quick Colors]
+Line : TW Theme Quick Sales, TW Theme Quick Purchase, TW Theme Quick Payment, +
+       TW Theme Quick Receipt, TW Theme Quick Journal, TW Theme Quick Contra, +
+       TW Theme Quick Menu, TW Theme Quick Custom
+Border : Thin Box
+
+[Line: TW Theme Quick Sales]
+Fields : Medium Prompt, TW Theme Sales BG Field
+Local  : Field : Medium Prompt : Set as : "Sales Voucher Color"
+
+[Field: TW Theme Sales BG Field]
+Use       : Name Field
+Storage   : TWThemeSalesBG
+Table     : TW Theme Color List
+Show Table: Always
+
+[Line: TW Theme Quick Purchase]
+Fields : Medium Prompt, TW Theme Purchase BG Field
+Local  : Field : Medium Prompt : Set as : "Purchase Voucher Color"
+
+[Field: TW Theme Purchase BG Field]
+Use       : Name Field
+Storage   : TWThemePurchaseBG
+Table     : TW Theme Color List
+Show Table: Always
+
+[Line: TW Theme Quick Payment]
+Fields : Medium Prompt, TW Theme Payment BG Field
+Local  : Field : Medium Prompt : Set as : "Payment Voucher Color"
+
+[Field: TW Theme Payment BG Field]
+Use       : Name Field
+Storage   : TWThemePaymentBG
+Table     : TW Theme Color List
+Show Table: Always
+
+[Line: TW Theme Quick Receipt]
+Fields : Medium Prompt, TW Theme Receipt BG Field
+Local  : Field : Medium Prompt : Set as : "Receipt Voucher Color"
+
+[Field: TW Theme Receipt BG Field]
+Use       : Name Field
+Storage   : TWThemeReceiptBG
+Table     : TW Theme Color List
+Show Table: Always
+
+[Line: TW Theme Quick Journal]
+Fields : Medium Prompt, TW Theme Journal BG Field
+Local  : Field : Medium Prompt : Set as : "Journal Voucher Color"
+
+[Field: TW Theme Journal BG Field]
+Use       : Name Field
+Storage   : TWThemeJournalBG
+Table     : TW Theme Color List
+Show Table: Always
+
+[Line: TW Theme Quick Contra]
+Fields : Medium Prompt, TW Theme Contra BG Field
+Local  : Field : Medium Prompt : Set as : "Contra Voucher Color"
+
+[Field: TW Theme Contra BG Field]
+Use       : Name Field
+Storage   : TWThemeContraBG
+Table     : TW Theme Color List
+Show Table: Always
+
+[Line: TW Theme Quick Menu]
+Fields : Medium Prompt, TW Theme Menu BG Field
+Local  : Field : Medium Prompt : Set as : "Gateway / Menu Color"
+
+[Field: TW Theme Menu BG Field]
+Use       : Name Field
+Storage   : TWThemeMenuBG
+Table     : TW Theme Color List
+Show Table: Always
+
+[Line: TW Theme Quick Custom]
+Fields : Medium Prompt, TW Theme Custom BG Field, TW Theme Custom FG Field
+Local  : Field : Medium Prompt : Set as : "Custom BG / Text Color"
+
+[Field: TW Theme Custom BG Field]
+Use       : Name Field
+Storage   : TWThemeCustomBG
+Table     : TW Theme Color List
+Show Table: Always
+
+[Field: TW Theme Custom FG Field]
+Use       : Name Field
+Storage   : TWThemeCustomFG
+Table     : TW Theme Color List
+Show Table: Always
+
+;; Repeated rows - additional custom theme entries
+[Part: TW Theme Settings Part]
+Line   : TW Theme Settings Header
+Repeat : TW Theme Settings Line : TWThemeSettings
+Break On : $$IsEmpty:$TWThemeItemName
+Scroll : Vertical
+Border : Thin Box
+
+[Line: TW Theme Settings Header]
+Fields : TW Theme Item Header Name, TW Theme Item Header BG, TW Theme Item Header FG
+Border : Thin Bottom
+Local  : Field : TW Theme Item Header Name : Set as : "Screen Name"
+Local  : Field : TW Theme Item Header BG   : Set as : "Background Color"
+Local  : Field : TW Theme Item Header FG   : Set as : "Text Color"
+Local  : Field : Default : Style : Normal Bold
+
+[Line: TW Theme Settings Line]
+Fields : TW Theme Item Name Field, TW Theme Item BG Field, TW Theme Item FG Field
+
+[Field: TW Theme Item Name Field]
+Use       : Name Field
+Storage   : TWThemeItemName
+Table     : TW Theme Item List
+Show Table: Always
+Width     : 30
+
+[Field: TW Theme Item BG Field]
+Use       : Name Field
+Storage   : TWThemeItemBG
+Table     : TW Theme Color List
+Show Table: Always
+Width     : 25
+
+[Field: TW Theme Item FG Field]
+Use       : Name Field
+Storage   : TWThemeItemFG
+Table     : TW Theme Color List
+Show Table: Always
+Width     : 25
+
+;; ----------------------------------------------------------------------------
+;; 7. APPLY THEME COLORS TO VOUCHER FORMS
+;; ----------------------------------------------------------------------------
+
+[#Form: Sales Color]
+Background : @@TWThemeSalesColor
+Color      : @@TWThemeTextColor
+
+[#Form: Purchase Color]
+Background : @@TWThemePurchaseColor
+Color      : @@TWThemeTextColor
+
+[#Form: Payment Color]
+Background : @@TWThemePaymentColor
+Color      : @@TWThemeTextColor
+
+[#Form: Receipt Color]
+Background : @@TWThemeReceiptColor
+Color      : @@TWThemeTextColor
+
+[#Form: Journal Color]
+Background : @@TWThemeJournalColor
+Color      : @@TWThemeTextColor
+
+[#Form: Contra Color]
+Background : @@TWThemeContraColor
+Color      : @@TWThemeTextColor
+
+;; Gateway of Tally menu background
+[#Form: Gateway of Tally]
+Background : @@TWThemeMenuColor
+Color      : @@TWThemeTextColor
+
+;; Company Operations screen
+[#Form: Company Operations]
+Background : @@TWThemeMenuColor
+Color      : @@TWThemeTextColor
+
+;; End of File

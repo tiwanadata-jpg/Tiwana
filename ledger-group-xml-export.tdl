@@ -35,7 +35,7 @@ Volatile : Yes
 
 [Form: Ledger Group XML Export Form]
 Use  : DSP Template
-Part : LGE Group Select Part, LGE Ledger Part
+Part : LGE Group Select Part, LGE Ledger Title Part, LGE Ledger Data Part
 Width  : 100 % Screen
 Height : 100 % Screen
 
@@ -76,9 +76,13 @@ Sort   : Default : $Name
 ;; Filtered Ledger List
 ;; ----------------------------------------------------------------------------
 
-[Part: LGE Ledger Part]
+[Part: LGE Ledger Title Part]
 Line   : LGE Ledger Title
-Repeat : LGE Ledger Line : LGE Filtered Ledgers
+Border : Thin Bottom
+
+[Part: LGE Ledger Data Part]
+Line   : LGE Led Detail Line
+Repeat : LGE Led Detail Line : LGE Filtered Ledgers
 Scroll : Vertical
 Common Border : Yes
 
@@ -121,8 +125,8 @@ Align  : Centre
 Width  : 18
 Skip   : Yes
 
-[Line: LGE Ledger Line]
-Field : LGE Led Sl, LGE Led Name, LGE Led Parent, LGE Led Mobile, LGE Led Balance
+[Line: LGE Led Detail Line]
+Fields : LGE Led Sl, LGE Led Name, LGE Led Parent, LGE Led Mobile, LGE Led Balance
 Option : AlterOnEnter
 
 [Field: LGE Led Sl]

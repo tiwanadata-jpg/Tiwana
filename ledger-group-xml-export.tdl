@@ -1,0 +1,203 @@
+;; ============================================================================
+;; Tiwana - Ledger Group XML Export
+;; ============================================================================
+;;
+;; Features:
+;;   1. Ledger Master da Group select karo (jaise Sundry Debtors)
+;;   2. Sirf oh group de ledgers list hoan
+;;   3. Alt+E (Export) ya Ctrl+E (Current) naal XML export karo
+;;
+;; Load: Tally > F12 > Product & Features > TDL & Add-on > F4: Manage Local TDL
+;;       > F3: Select TDL > ledger-group-xml-export.tdl
+;;
+;; Usage:
+;;   Gateway of Tally > Ledger Group XML Export
+;;   Group select karo > Ledger list verify karo > Alt+E > XML (Data Interchange) > Send
+;;
+;; ============================================================================
+
+[#Menu: Gateway of Tally]
+Add : Key Item : Before : @@locQuit : Ledger Group XML Export : G : Display : Ledger Group XML Export
+
+;; ----------------------------------------------------------------------------
+;; Report
+;; ----------------------------------------------------------------------------
+
+[Report: Ledger Group XML Export]
+Form     : Ledger Group XML Export Form
+Title    : "Ledger Group XML Export"
+Variable : SVLGEGroupName
+Set      : SVLGEGroupName : $$GroupSundryDebtors
+
+[Variable: SVLGEGroupName]
+Type     : String
+Volatile : Yes
+
+[Form: Ledger Group XML Export Form]
+Use  : DSP Template
+Part : LGE Group Select Part, LGE Ledger Title Part, LGE Ledger Data Part
+Width  : 100 % Screen
+Height : 100 % Screen
+
+;; ----------------------------------------------------------------------------
+;; Group Selection
+;; ----------------------------------------------------------------------------
+
+[Part: LGE Group Select Part]
+Line   : LGE Group Select Line
+Border : Thin Bottom
+
+[Line: LGE Group Select Line]
+Field : LGE Group Select Label, LGE Group Name
+
+[Field: LGE Group Select Label]
+Set As : "Select Group :"
+Style  : Normal Bold
+Align  : Right
+Width  : 18
+Skip   : Yes
+
+[Field: LGE Group Name]
+Use        : Name Field
+Table      : LGE Group List, Name
+Show Table : Always
+Variable   : SVLGEGroupName
+Modifies   : SVLGEGroupName : Yes
+Set Always : Yes
+
+[Collection: LGE Group List]
+Type   : Group
+Fetch  : Name
+Format : $Name, 40
+Title  : "Group List"
+Sort   : Default : $Name
+
+;; ----------------------------------------------------------------------------
+;; Filtered Ledger List
+;; ----------------------------------------------------------------------------
+
+[Part: LGE Ledger Title Part]
+Line   : LGE Ledger Title
+Border : Thin Bottom
+
+[Part: LGE Ledger Data Part]
+Line   : LGE Led Detail Line
+Repeat : LGE Led Detail Line : LGE Filtered Ledgers
+Scroll : Vertical
+Common Border : Yes
+
+[Line: LGE Ledger Title]
+Field : LGE Title Sl, LGE Title Name, LGE Title Parent, LGE Title Mobile, LGE Title Balance
+Border : Column Titles
+
+[Field: LGE Title Sl]
+Set As : "Sl."
+Style  : Normal Bold
+Align  : Centre
+Width  : 5
+Skip   : Yes
+
+[Field: LGE Title Name]
+Set As : "Ledger Name"
+Style  : Normal Bold
+Align  : Centre
+Width  : 35
+Skip   : Yes
+
+[Field: LGE Title Parent]
+Set As : "Parent Group"
+Style  : Normal Bold
+Align  : Centre
+Width  : 25
+Skip   : Yes
+
+[Field: LGE Title Mobile]
+Set As : "Mobile"
+Style  : Normal Bold
+Align  : Centre
+Width  : 15
+Skip   : Yes
+
+[Field: LGE Title Balance]
+Set As : "Closing Balance"
+Style  : Normal Bold
+Align  : Centre
+Width  : 18
+Skip   : Yes
+
+[Line: LGE Led Detail Line]
+Fields : LGE Led Sl, LGE Led Name, LGE Led Parent, LGE Led Mobile, LGE Led Balance
+Option : AlterOnEnter
+
+[Field: LGE Led Sl]
+Set As : $$Line
+Width  : 5
+Align  : Centre
+Border : Thin Right
+Alter  : Ledger
+
+[Field: LGE Led Name]
+Use    : Name Field
+Set As : $Name
+Width  : 35
+Border : Thin Right
+
+[Field: LGE Led Parent]
+Set As : $Parent
+Width  : 25
+Border : Thin Right
+
+[Field: LGE Led Mobile]
+Set As : $LedgerMobile
+Width  : 15
+Border : Thin Right
+
+[Field: LGE Led Balance]
+Use    : Amount Field
+Set As : $ClosingBalance
+Width  : 18
+Align  : Right
+Format : "DrCr"
+
+[Collection: LGE Filtered Ledgers]
+Type       : Ledger
+Child Of   : ##ParmLGEGroupName
+Belongs To : Yes
+Filter     : LGE Has Group Selected
+Fetch      : Name, Parent, LedgerMobile, LedgerPhone, ClosingBalance
+Sort       : Default : $Name
+Parm Var   : ParmLGEGroupName : String : ##SVLGEGroupName
+
+[System: Formula]
+LGE Has Group Selected : NOT $$IsEmpty:##SVLGEGroupName
+
+;; ----------------------------------------------------------------------------
+;; Export - sirf selected group de ledgers XML vich
+;; ----------------------------------------------------------------------------
+
+[Button: LGE Export XML Button]
+Key    : Alt+X
+Title  : "Export XML"
+Action : CALL : LGE Export Group Ledgers XML
+
+[Function: LGE Export Group Ledgers XML]
+Variable : LGEFileName : String
+Variable : LGEGroupSafe : String
+
+01 : IF : $$IsEmpty:##SVLGEGroupName
+02 :  MSGBOX : "Error" : "Pehla Group select karo."
+03 :  RETURN : ""
+04 : ENDIF
+
+05 : SET : LGEGroupSafe : $$StringFindAndReplace:##SVLGEGroupName:" ":"_"
+06 : SET : LGEFileName  : "LGE_" + ##LGEGroupSafe
+
+07 : SET : SVExportFormat : $$SysName:XML
+08 : SET : SVPrintFileName  : $$MakeExportName:##LGEFileName:##SVExportFormat
+09 : EXPORT REPORT : Ledger Group XML Export : Yes : Yes
+
+10 : MSGBOX : "Export Complete" : "Group: " + ##SVLGEGroupName + " | File: " + ##SVPrintFileName
+11 : RETURN : ##SVPrintFileName
+
+[#Form: Ledger Group XML Export Form]
+Add : Button : At End : LGE Export XML Button
